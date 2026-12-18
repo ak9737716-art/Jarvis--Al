@@ -1,33 +1,129 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JARVIS AI</title>
 <style>
-body{background:#07111f;color:white;font-family:Arial;text-align:center;padding:25px}
-h1{color:#00d9ff;margin-top:70px}
-.box{background:#10243b;padding:25px;border-radius:18px;margin-top:30px}
-input{padding:14px;width:85%;border-radius:10px;border:0;margin:12px 0}
-button{padding:13px 25px;background:#00bfff;color:#001020;border:0;border-radius:10px;font-weight:bold}
-#reply{color:#00e5ff;margin-top:20px}
+*{box-sizing:border-box}
+body{
+ margin:0;background:#030914;color:#00d9ff;
+ font-family:Arial;text-align:center;
+ padding:25px;
+}
+h1{font-size:34px;letter-spacing:5px}
+.arc{
+ width:190px;height:190px;border-radius:50%;
+ border:5px solid #00d9ff;
+ margin:35px auto;
+ display:flex;align-items:center;justify-content:center;
+ box-shadow:0 0 25px #00aaff,inset 0 0 25px #008cff;
+ animation:pulse 2s infinite;
+}
+.core{
+ width:95px;height:95px;border-radius:50%;
+ background:#00cfff;box-shadow:0 0 35px #00d9ff;
+}
+@keyframes pulse{
+ 50%{box-shadow:0 0 45px #00d9ff}
+}
+.box{
+ background:#081c30;border:1px solid #008cff;
+ border-radius:15px;padding:20px;margin-top:25px;
+}
+input{
+ width:100%;padding:15px;border-radius:10px;
+ border:1px solid #00d9ff;background:#020b16;
+ color:white;font-size:16px;
+}
+button{
+ background:#00bfff;color:#00101c;
+ padding:14px 20px;border:0;border-radius:10px;
+ margin:10px;font-weight:bold;font-size:16px;
+}
+#reply{color:white;min-height:50px;margin-top:20px}
+.small{color:#7bbbdc}
 </style>
 </head>
 <body>
-<h1>🤖 JARVIS AI</h1>
-<p>Your Personal AI Assistant</p>
-<div class="box">
-<h2>Hello! I am JARVIS.</h2>
-<p>Ask me anything!</p>
-<input id="question" placeholder="Type your question...">
-<br>
-<button onclick="ask()">Send</button>
-<p id="reply"></p>
+
+<h1>J.A.R.V.I.S</h1>
+<p class="small">JUST A RATHER VERY INTELLIGENT SYSTEM</p>
+
+<div class="arc">
+ <div class="core"></div>
 </div>
+
+<h2>HELLO, SIR!</h2>
+<p class="small" id="status">SYSTEM ONLINE</p>
+
+<div class="box">
+<input id="question" placeholder="Ask me anything...">
+<br>
+<button onclick="ask()">SEND</button>
+<button onclick="listen()">🎙 SPEAK</button>
+<button onclick="stopVoice()">STOP</button>
+<div id="reply">I AM JARVIS. HOW CAN I HELP YOU?</div>
+</div>
+
 <script>
+const reply=document.getElementById("reply");
+const status=document.getElementById("status");
+
+function speak(text){
+ let voice=new SpeechSynthesisUtterance(text);
+ voice.lang="hi-IN";
+ voice.rate=0.95;
+ speechSynthesis.cancel();
+ speechSynthesis.speak(voice);
+}
+
 function ask(){
-let q=document.getElementById("question").value;
-document.getElementById("reply").innerText=q ? "Hello! I am JARVIS. Your question is: "+q : "Please type something!";
+ let q=document.getElementById("question").value.trim();
+ if(!q)return;
+
+ let answer="Sir, I am listening. AI connection will be added soon.";
+
+ if(q.toLowerCase().includes("hello") || q.includes("नमस्ते")){
+ answer="नमस्ते सर! मैं आपका JARVIS हूँ।";
+ }
+ else if(q.toLowerCase().includes("time") || q.includes("समय")){
+ answer="सर, अभी समय है "+new Date().toLocaleTimeString("hi-IN");
+ }
+ else if(q.includes("नाम")){
+ answer="सर, मेरा नाम JARVIS है।";
+ }
+ else if(q.includes("खोलो") || q.toLowerCase().includes("open")){
+ answer="सर, मोबाइल में यह काम करने के लिए अनुमति और अतिरिक्त सेटअप चाहिए।";
+ }
+
+ reply.innerText=answer;
+ speak(answer);
+}
+
+function listen(){
+ const SR=window.SpeechRecognition || window.webkitSpeechRecognition;
+ if(!SR){
+ status.innerText="VOICE INPUT NOT SUPPORTED";
+ return;
+ }
+ const recognition=new SR();
+ recognition.lang="hi-IN";
+ recognition.onstart=()=>status.innerText="LISTENING...";
+ recognition.onresult=(event)=>{
+ document.getElementById("question").value=
+ event.results[0][0].transcript;
+ ask();
+ };
+ recognition.onerror=()=>status.innerText="VOICE ERROR";
+ recognition.onend=()=>status.innerText="SYSTEM ONLINE";
+ recognition.start();
+}
+
+function stopVoice(){
+ speechSynthesis.cancel();
+ status.innerText="VOICE STOPPED";
 }
 </script>
 </body>
